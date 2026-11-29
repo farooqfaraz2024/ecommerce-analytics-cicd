@@ -1,7 +1,7 @@
 # E-commerce Analytics with CI/CD
 
-![CI](https://github.com/<your-github-username>/ecommerce-analytics-cicd/actions/workflows/ci.yml/badge.svg)
-![CD](https://github.com/<your-github-username>/ecommerce-analytics-cicd/actions/workflows/cd.yml/badge.svg)
+![CI](https://github.com/farooqfaraz2024/ecommerce-analytics-cicd/actions/workflows/ci.yml/badge.svg)
+![CD](https://github.com/farooqfaraz2024/ecommerce-analytics-cicd/actions/workflows/cd.yml/badge.svg)
 
 A small but complete **analytics engineering** project that treats tracking, SQL and data marts like software. Every change goes through a **CI/CD (Continuous Integration / Continuous Deployment) pipeline** on GitHub Actions:
 
@@ -10,7 +10,7 @@ A small but complete **analytics engineering** project that treats tracking, SQL
 
 The data is synthetic event data from a fictional online fruit shop ("AmpliFruit"). No real customer data is used.
 
-**Live documentation:** `https://<your-github-username>.github.io/ecommerce-analytics-cicd/`
+**Live documentation:** https://farooqfaraz2024.github.io/ecommerce-analytics-cicd/
 
 ---
 
@@ -87,7 +87,7 @@ To regenerate the synthetic data: `python scripts/generate_events.py --users 100
 1. Push the repository to GitHub.
 2. **Settings → Pages → Build and deployment → Source: GitHub Actions** (lets CD publish the docs).
 3. **Settings → Branches → Add branch protection rule** for `main`: tick *Require a pull request before merging* and *Require status checks to pass*, then select **quality-checks**. Now nothing reaches `main` without passing CI.
-4. Replace `<your-github-username>` in this README.
+4. Replace the GitHub username in this README with your own if you fork the project.
 
 ## Try it: watch CI block a bad change
 
