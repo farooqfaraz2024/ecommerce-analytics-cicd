@@ -1,0 +1,13 @@
+product_id,product_name,category,price_aed
+F-101,Alphonso Mango,Tropical,24.0
+F-102,Golden Pineapple,Tropical,14.0
+F-103,Dragon Fruit,Tropical,19.0
+F-104,Rambutan,Tropical,22.0
+F-201,Strawberries,Berries,16.0
+F-202,Blueberries,Berries,18.0
+F-301,Valencia Oranges,Citrus,9.0
+F-302,Lemons,Citrus,7.0
+F-401,Cavendish Bananas,Everyday,6.0
+F-402,Royal Gala Apples,Everyday,11.0
+F-403,Medjool Dates,Everyday,32.0
+F-501,Family Fruit Box,Gift Boxes,89.0

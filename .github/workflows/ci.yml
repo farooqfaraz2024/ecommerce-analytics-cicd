@@ -1,0 +1,54 @@
+# CI (Continuous Integration): runs on every pull request to main.
+# The pull request can only be merged if every check passes
+# (turn on "Require status checks" in the branch protection rules).
+name: CI - data quality checks
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality-checks:
+    runs-on: ubuntu-latest
+    env:
+      DBT_PROFILES_DIR: ${{ github.workspace }}
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: 1. Validate tracking plan and raw events
+        run: python scripts/validate_tracking_plan.py
+
+      - name: 2. Lint SQL (style and syntax)
+        run: sqlfluff lint models tests macros
+
+      - name: 3. Build models and run data tests (CI database)
+        run: dbt build --target ci
+
+      - name: Write results to the run summary
+        if: always()
+        run: python scripts/summarize_run.py >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Keep dbt artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dbt-ci-artifacts
+          path: |
+            target/run_results.json
+            target/manifest.json
+          retention-days: 7

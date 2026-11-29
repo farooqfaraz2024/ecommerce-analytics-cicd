@@ -1,0 +1,39 @@
+name: ecommerce_analytics
+version: "1.0.0"
+config-version: 2
+profile: ecommerce_analytics
+
+model-paths: ["models"]
+seed-paths: ["seeds"]
+test-paths: ["tests"]
+macro-paths: ["macros"]
+target-path: "target"
+clean-targets: ["target", "dbt_packages"]
+
+seeds:
+  ecommerce_analytics:
+    +schema: raw
+    raw_events:
+      +column_types:
+        event_id: varchar
+        event_time: timestamp
+        user_id: varchar
+        device_id: varchar
+        session_id: bigint
+        event_type: varchar
+        platform: varchar
+        city: varchar
+        product_id: varchar
+        quantity: integer
+        unit_price: double
+        order_id: varchar
+        revenue: double
+
+models:
+  ecommerce_analytics:
+    staging:
+      +schema: staging
+      +materialized: view
+    marts:
+      +schema: marts
+      +materialized: table

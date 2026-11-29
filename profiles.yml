@@ -1,0 +1,28 @@
+# dbt connection profiles. DuckDB runs inside the GitHub Actions runner,
+# so the pipeline needs no cloud account, credentials or secrets.
+ecommerce_analytics:
+  target: dev
+  outputs:
+    dev:    # your laptop
+      type: duckdb
+      path: dev.duckdb
+      threads: 4
+    ci:     # pull request checks (throw-away database)
+      type: duckdb
+      path: ci.duckdb
+      threads: 4
+    prod:   # deployed by the CD workflow after merge to main
+      type: duckdb
+      path: prod.duckdb
+      threads: 4
+
+    # Optional: the same models can run on BigQuery. Install dbt-bigquery,
+    # add a GCP service-account key as the GitHub secret GCP_SA_KEY, and use:
+    # bigquery:
+    #   type: bigquery
+    #   method: service-account
+    #   project: "{{ env_var('GCP_PROJECT') }}"
+    #   dataset: ecommerce_analytics
+    #   keyfile: "{{ env_var('GCP_KEYFILE') }}"
+    #   location: EU
+    #   threads: 4

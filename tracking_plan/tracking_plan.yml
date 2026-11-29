@@ -1,0 +1,49 @@
+# Tracking plan for the AmpliFruit demo shop.
+# CI checks that every event in the raw data is in this plan, that event and
+# property names follow the naming conventions, and that required properties
+# are filled in. Change the plan in a pull request, like any other code.
+
+conventions:
+  event_name: "Title Case, Object + past-tense verb (e.g. Product Viewed)"
+  property_name: "snake_case (e.g. unit_price)"
+
+events:
+  - name: Session Started
+    description: A user opens the app or website and a new session begins.
+    owner: digital-analytics
+    required_properties: [user_id, device_id, session_id, platform, city]
+
+  - name: Product Viewed
+    description: A product detail page is shown to the user.
+    owner: digital-analytics
+    required_properties: [user_id, session_id, product_id, unit_price]
+
+  - name: Product Added
+    description: A product is added to the cart.
+    owner: digital-analytics
+    required_properties: [user_id, session_id, product_id, quantity, unit_price]
+
+  - name: Checkout Started
+    description: The user starts the checkout from the cart.
+    owner: digital-analytics
+    required_properties: [user_id, session_id]
+
+  - name: Order Completed
+    description: An order is placed. One row per order line (product).
+    owner: digital-analytics
+    required_properties: [user_id, session_id, order_id, product_id, quantity, unit_price, revenue]
+
+properties:
+  - {name: event_id, type: string, description: Unique ID of the event.}
+  - {name: event_time, type: timestamp, description: When the event happened (UTC).}
+  - {name: user_id, type: string, description: Stable customer ID.}
+  - {name: device_id, type: string, description: Device the event came from.}
+  - {name: session_id, type: integer, description: Session start time in epoch milliseconds.}
+  - {name: event_type, type: string, description: Name of the event.}
+  - {name: platform, type: string, description: "web, ios or android."}
+  - {name: city, type: string, description: City of the customer.}
+  - {name: product_id, type: string, description: Catalogue ID of the product.}
+  - {name: quantity, type: integer, description: Number of units.}
+  - {name: unit_price, type: number, description: Price of one unit in AED.}
+  - {name: order_id, type: string, description: ID of the completed order.}
+  - {name: revenue, type: number, description: Revenue of the order line in AED (quantity x unit_price).}

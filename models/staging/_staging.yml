@@ -1,0 +1,40 @@
+version: 2
+
+models:
+  - name: stg_events
+    description: Cleaned tracking events, one row per event.
+    columns:
+      - name: event_id
+        description: Unique ID of the event.
+        data_tests: [unique, not_null]
+      - name: event_time
+        data_tests: [not_null]
+      - name: user_id
+        data_tests: [not_null]
+      - name: event_type
+        description: Must be an event defined in the tracking plan.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['Session Started', 'Product Viewed', 'Product Added', 'Checkout Started', 'Order Completed']
+      - name: platform
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['web', 'ios', 'android']
+      - name: product_id
+        description: Every product in the events must exist in the catalogue.
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_products')
+                field: product_id
+
+  - name: stg_products
+    description: Product catalogue.
+    columns:
+      - name: product_id
+        data_tests: [unique, not_null]
+      - name: price_aed
+        data_tests: [not_null]

@@ -1,0 +1,76 @@
+# CD (Continuous Deployment): runs when code is merged into main.
+# Rebuilds and tests the production marts, then publishes the dbt
+# documentation and the mart CSVs to GitHub Pages.
+name: CD - deploy to production
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: production
+  cancel-in-progress: false
+
+jobs:
+  build-prod:
+    runs-on: ubuntu-latest
+    env:
+      DBT_PROFILES_DIR: ${{ github.workspace }}
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Validate tracking plan
+        run: python scripts/validate_tracking_plan.py
+
+      - name: Build and test production marts
+        run: dbt build --target prod
+
+      - name: Write results to the run summary
+        if: always()
+        run: python scripts/summarize_run.py >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Generate documentation and export marts
+        run: |
+          dbt docs generate --target prod --static
+          mkdir -p site
+          cp target/static_index.html site/index.html
+          python scripts/export_marts.py
+
+      - name: Save production database
+        uses: actions/upload-artifact@v4
+        with:
+          name: prod-duckdb
+          path: prod.duckdb
+          retention-days: 30
+
+      - name: Upload site for GitHub Pages
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  deploy-pages:
+    needs: build-prod
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

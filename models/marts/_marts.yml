@@ -1,0 +1,44 @@
+version: 2
+
+models:
+  - name: fct_orders
+    description: One row per completed order.
+    columns:
+      - name: order_id
+        description: Order ID (grain of this table).
+        data_tests: [unique, not_null]
+      - name: user_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_customers')
+                field: user_id
+      - name: revenue_aed
+        description: Order revenue in AED, excluding shipping and VAT.
+        data_tests: [not_null]
+
+  - name: fct_order_lines
+    description: One row per product within an order, with product details.
+    columns:
+      - name: order_line_id
+        data_tests: [unique, not_null]
+      - name: product_name
+        description: Null here means the product is missing from the catalogue.
+        data_tests: [not_null]
+
+  - name: dim_customers
+    description: One row per user with lifetime activity and revenue.
+    columns:
+      - name: user_id
+        data_tests: [unique, not_null]
+      - name: orders
+        data_tests: [not_null]
+      - name: lifetime_revenue_aed
+        data_tests: [not_null]
+
+  - name: fct_daily_funnel
+    description: Daily funnel from visit to purchase, with conversion rates.
+    columns:
+      - name: event_date
+        data_tests: [unique, not_null]
